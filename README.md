@@ -1,4 +1,4 @@
-# Tubes — Sistem Basis Data & Aplikasi TokoKita
+# Tubes — Sistem Basis Data (Sistem Manajemen Bengkel)
 
 Repositori Tugas Besar (Tubes) yang menyatukan implementasi database, backend API, frontend, skrip backup/PITR, keamanan & RBAC, dokumentasi, serta pengujian beban JMeter.
 
@@ -10,7 +10,7 @@ Repositori Tugas Besar (Tubes) yang menyatukan implementasi database, backend AP
 * **Abdillah** (`docker-compose.yml`, `database/akun_aplikasi.sql`, `database/keamanan.sql`, `database/*.ps1`, `database/*.py`, `database/generator/`, `keamanan/demo_sqli/`, `docs/bukti/7-*`)
   * Orkestrasi Docker Compose, akun aplikasi & hardening RBAC/keamanan database, generator/seeder data, skrip uji CRUD & checkout, serta demo SQL Injection.
 * **Naufal** (`database/schema.sql`, `database/my.cnf`, `frontend/`, `backup/skrip/`, `docs/TAHAP_1_ERD_DAN_DESAIN.md`, `docs/erd.png`, `docs/bukti/5*` & `6*`)
-  * Skema database utama, konfigurasi `my.cnf`, antarmuka web (`frontend/`), skrip backup penuh/binlog/PITR & penjadwalan (`backup/skrip/*.ps1`), serta ERD dan bukti pengujian[cite: 12, 13, 14].
+  * Skema database utama, konfigurasi `my.cnf`, antarmuka web (`frontend/`), skrip backup penuh/binlog/PITR & penjadwalan (`backup/skrip/*.ps1`), serta ERD dan bukti pengujian.
 
 ## Struktur Folder Utama
 
@@ -71,11 +71,11 @@ Repositori Tugas Besar (Tubes) yang menyatukan implementasi database, backend AP
    Untuk menjalankan backend Python secara lokal (jika tidak memakai container):
    ```powershell
    pip install -r requirements.txt
-   uvicorn backend.app.main:app --host 0.0.0.0 --port 8080 --reload
+   uvicorn backend.app.main:app --host 0.0.0.0 --port 8000 --reload
    ```
 3. **Inisialisasi database & keamanan**
    Terapkan `database/schema.sql`, lalu jalankan skrip akun/keamanan (`database/akun_aplikasi.sql`, `database/keamanan.sql`, atau `database/pasang_keamanan.ps1`) dan seeder/generator sesuai kebutuhan pengujian.
 4. **Backup & PITR**
-   Gunakan skrip di `backup/skrip/` (`backup_full.ps1`, `backup_binlog.ps1`, `simulasi_pitr.ps1`, `pasang_jadwal.ps1`)[cite: 14].
+   Gunakan skrip di `backup/skrip/` (`backup_full.ps1`, `backup_binlog.ps1`, `simulasi_pitr.ps1`, `pasang_jadwal.ps1`).
 5. **Pengujian beban JMeter**
-   Lihat panduan di `jmeter/CARA_JALAN.md` dan `jmeter/LINGKUNGAN.md`, lalu jalankan `jmeter/uji.ps1`[cite: 12].
+   Lihat panduan di `jmeter/CARA_JALAN.md` dan `jmeter/LINGKUNGAN.md`, lalu jalankan `jmeter/uji.ps1`.
