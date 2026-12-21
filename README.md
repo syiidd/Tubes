@@ -79,8 +79,3 @@ Repositori Tugas Besar (Tubes) yang menyatukan implementasi database, backend AP
    Gunakan skrip di `backup/skrip/` (`backup_full.ps1`, `backup_binlog.ps1`, `simulasi_pitr.ps1`, `pasang_jadwal.ps1`)[cite: 14].
 5. **Pengujian beban JMeter**
    Lihat panduan di `jmeter/CARA_JALAN.md` dan `jmeter/LINGKUNGAN.md`, lalu jalankan `jmeter/uji.ps1`[cite: 12].
-
-## Catatan
-
-* Perhatikan konflik file jika menggabungkan arsip dari beberapa anggota (misalnya `README.md` pada paket Abdillah dan file di `docs/bukti/`)[cite: 12, 13, 14].
-* Jangan commit file `.env` atau kredensial asli ke repository publik.
