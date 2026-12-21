@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bengkel SBD</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <!-- Halaman 1: login -->
+  <main id="halaman-login" class="login" hidden>
+    <p class="merek">Bengkel SBD</p>
+    <h1>Masuk</h1>
+    <form id="form-login">
+      <label for="username">Username</label>
+      <input id="username" name="username" autocomplete="username" required maxlength="50">
+      <label for="sandi">Sandi</label>
+      <input id="sandi" name="sandi" type="password" autocomplete="current-password" required>
+      <p id="pesan-login" class="pesan" role="alert"></p>
+      <button type="submit">Masuk</button>
+    </form>
+  </main>
+
+  <!-- Halaman 2: kerangka aplikasi setelah login -->
+  <div id="halaman-app" hidden>
+    <header class="atas">
+      <p class="merek">Bengkel SBD</p>
+      <nav id="menu" aria-label="Menu utama"></nav>
+      <p class="siapa"><span id="nama-user"></span> (role <span id="role-user"></span>)</p>
+      <button id="tombol-keluar" class="polos" type="button">Keluar</button>
+    </header>
+    <main id="isi" class="isi"></main>
+  </div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
