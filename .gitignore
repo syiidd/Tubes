@@ -1,0 +1,35 @@
+# ---- Rahasia: JANGAN pernah masuk Git ----
+.env
+*.key
+*.pem
+
+# ---- Data besar & dump database (1 juta baris tidak boleh di-push) ----
+*.csv
+data/
+*.dump
+dump*.sql
+*.sql.gz
+# hasil backup (salinan dump, binlog) tidak di-commit; skripnya (backup/skrip/) tetap di-commit
+backup/*
+!backup/skrip/
+# tiga salinan backup, binlog, dan bukti simulasi (Tahap 5)
+tubes-backup/
+
+# ---- Python ----
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# ---- Log & hasil JMeter ----
+*.log
+*.jtl
+jmeter/hasil/*
+!jmeter/hasil/.gitkeep
+
+# ---- Pengaturan lokal editor / Claude ----
+.claude/settings.local.json
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
