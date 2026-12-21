@@ -1,0 +1,63 @@
+# Menjalankan semuanya dengan satu perintah:  docker compose up --build
+# Urutan: db sehat -> siapkan mengisi data (sekali saja) -> backend menyala di http://127.0.0.1:8000
+services:
+  db:
+    image: mysql:8.4
+    restart: unless-stopped
+    # Pengaturan lewat command, bukan file my.cnf: file yang di-mount dari Windows
+    # terbaca "world-writable" dan diabaikan MySQL.
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_0900_ai_ci
+      - --local-infile=1                  # LOAD DATA LOCAL untuk 1 juta baris
+      - --innodb-buffer-pool-size=512M
+      - --max-connections=300             # cadangan untuk stress test JMeter
+      - --log-bin=binlog                  # binary log untuk recovery (Tahap 5), format bawaan: ROW
+      - --server-id=1
+    environment:
+      # MYSQL_USER sengaja TIDAK dipakai: image mysql akan memberinya hak ALL, melanggar least privilege.
+      # Akun aplikasi dibuat oleh docker_akun.sh dengan hak minimal.
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?isi dulu di .env}
+      APP_PASSWORD: ${MYSQL_PASSWORD:?isi dulu di .env}
+    ports:
+      - "127.0.0.1:${DOCKER_MYSQL_PORT:-3307}:3306"   # 3307 supaya tidak bentrok dengan Laragon
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+      - ./database/docker_akun.sh:/docker-entrypoint-initdb.d/02_akun.sh:ro
+      - ./database/akun_aplikasi.sql:/akun_aplikasi.sql:ro
+    healthcheck:
+      # 127.0.0.1 (bukan localhost): baru berhasil setelah inisialisasi benar-benar selesai
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "--silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 60s
+
+  siapkan:
+    build: { context: ., dockerfile: backend/Dockerfile }
+    command: python database/siapkan.py
+    env_file: .env
+    environment:
+      MYSQL_HOST: db
+      MYSQL_PORT: 3306
+      MYSQL_USER: root
+      MYSQL_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+    depends_on:
+      db: { condition: service_healthy }
+
+  backend:
+    build: { context: ., dockerfile: backend/Dockerfile }
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      MYSQL_HOST: db
+      MYSQL_PORT: 3306
+      MYSQL_ROOT_PASSWORD: ""   # aplikasi tidak perlu tahu password root
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      siapkan: { condition: service_completed_successfully }
+
+volumes:
+  db_data:

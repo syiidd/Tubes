@@ -1,81 +1,123 @@
-# Tubes — Sistem Basis Data (Sistem Manajemen Bengkel)
+# Sistem Manajemen Bengkel
 
-Repositori Tugas Besar (Tubes) yang menyatukan implementasi database, backend API, frontend, skrip backup/PITR, keamanan & RBAC, dokumentasi, serta pengujian beban JMeter.
+Tugas Besar Sistem Basis Data, Kelompok 10 (IF-05-05).
 
-## Pembagian Tugas & Kontribusi
+Aplikasi web untuk mengelola pelanggan, sparepart, dan transaksi servis bengkel, dengan database MySQL berisi 1 juta transaksi.
 
-* **Bramantyo** (`backend/`, `jmeter/`, `docs/PEMBAGIAN_TUGAS_DAN_GIT.md`, `docs/arsitektur.*`, `docs/bukti/4b-*`)
-  * Backend API (FastAPI/Python di `backend/app/`, termasuk `auth.py`, `db.py`, `main.py`, `security.py`) dan `Dockerfile`.
-  * Rencana & skrip load/stress testing JMeter (`jmeter/rencana.jmx`, `jmeter/uji.ps1`, `jmeter/siapkan_data.py`) beserta laporan HTML (`load_20_html`, `pool10_100_html`, `pool20_100_html`, `pool20_200_html`).
-* **Abdillah** (`docker-compose.yml`, `database/akun_aplikasi.sql`, `database/keamanan.sql`, `database/*.ps1`, `database/*.py`, `database/generator/`, `keamanan/demo_sqli/`, `docs/bukti/7-*`)
-  * Orkestrasi Docker Compose, akun aplikasi & hardening RBAC/keamanan database, generator/seeder data, skrip uji CRUD & checkout, serta demo SQL Injection.
-* **Naufal** (`database/schema.sql`, `database/my.cnf`, `frontend/`, `backup/skrip/`, `docs/TAHAP_1_ERD_DAN_DESAIN.md`, `docs/erd.png`, `docs/bukti/5*` & `6*`)
-  * Skema database utama, konfigurasi `my.cnf`, antarmuka web (`frontend/`), skrip backup penuh/binlog/PITR & penjadwalan (`backup/skrip/*.ps1`), serta ERD dan bukti pengujian.
+## Arsitektur
 
-## Struktur Folder Utama
+![Diagram arsitektur](docs/arsitektur.png)
 
-```text
-├── docker-compose.yml
-├── requirements.txt
-├── .env.example
-├── backend/
-│   ├── Dockerfile
-│   └── app/ (main.py, auth.py, db.py, security.py)
-├── frontend/
-│   ├── index.html
-│   ├── css/app.css
-│   └── js/ (api.js, app.js, beranda.js, checkout.js, crud.js, laporan.js, transaksi.js, util.js)
-├── database/
-│   ├── schema.sql
-│   ├── my.cnf
-│   ├── akun_aplikasi.sql
-│   ├── keamanan.sql
-│   ├── siapkan.py
-│   ├── seed_users.py
-│   ├── uji_crud.py
-│   ├── uji_checkout.py
-│   ├── pasang_keamanan.ps1
-│   ├── buat_akun_aplikasi.ps1
-│   └── generator/generate_data.py
-├── backup/skrip/
-│   ├── umum.ps1
-│   ├── backup_full.ps1
-│   ├── backup_binlog.ps1
-│   ├── simulasi_pitr.ps1
-│   └── pasang_jadwal.ps1
-├── keamanan/demo_sqli/
-│   ├── demo.py
-│   └── siapkan_demo.sql
-├── jmeter/
-│   ├── rencana.jmx
-│   ├── uji.ps1
-│   ├── siapkan_data.py
-│   └── hasil/
-└── docs/
-    ├── TAHAP_1_ERD_DAN_DESAIN.md
-    ├── PEMBAGIAN_TUGAS_DAN_GIT.md
-    ├── erd.png
-    ├── arsitektur.png
-    ├── arsitektur.svg
-    └── bukti/
+| Bagian | Teknologi | Folder |
+|---|---|---|
+| Frontend | HTML, CSS, JavaScript | `frontend/` |
+| Backend | Python 3.13, FastAPI | `backend/` |
+| Database | MySQL 8.4 (InnoDB) | `database/` |
+| Backup | mysqldump dan binary log | `backup/` |
+
+## Persiapan
+
+Salin template konfigurasi, lalu ganti semua nilai `ganti_...` di `.env`. Pakai huruf dan angka saja. `AES_ENCRYPTION_KEY` harus tepat 32 karakter.
+
+```powershell
+Copy-Item .env.example .env
 ```
 
-## Cara Menjalankan (Ringkas)
+File `.env` berisi rahasia dan tidak boleh di-commit.
 
-1. **Konfigurasi environment**
-   Salin `.env.example` menjadi `.env` lalu sesuaikan kredensial database dan secret API.
-2. **Jalankan layanan (Docker / Lokal)**
-   ```powershell
-   docker compose up -d
-   ```
-   Untuk menjalankan backend Python secara lokal (jika tidak memakai container):
-   ```powershell
-   pip install -r requirements.txt
-   uvicorn backend.app.main:app --host 0.0.0.0 --port 8000 --reload
-   ```
-3. **Inisialisasi database & keamanan**
-   Terapkan `database/schema.sql`, lalu jalankan skrip akun/keamanan (`database/akun_aplikasi.sql`, `database/keamanan.sql`, atau `database/pasang_keamanan.ps1`) dan seeder/generator sesuai kebutuhan pengujian.
-4. **Backup & PITR**
-   Gunakan skrip di `backup/skrip/` (`backup_full.ps1`, `backup_binlog.ps1`, `simulasi_pitr.ps1`, `pasang_jadwal.ps1`).
-5. **Pengujian beban JMeter**
-   Lihat panduan di `jmeter/CARA_JALAN.md` dan `jmeter/LINGKUNGAN.md`, lalu jalankan `jmeter/uji.ps1`.
+## Menjalankan dengan Docker (satu perintah)
+
+Perlu Docker Desktop yang sedang menyala.
+
+```powershell
+docker compose up --build
+```
+
+Perintah ini membuat database, akun aplikasi, 1 juta baris data, dan akun login, lalu menyalakan aplikasi. Pengisian data hanya terjadi sekali, saat database masih kosong. Buka http://127.0.0.1:8000 setelah log menampilkan `Application startup complete`.
+
+| Keperluan | Perintah |
+|---|---|
+| Berhenti, data tetap ada | `docker compose down` |
+| Hapus database dan mulai dari nol | `docker compose down -v` |
+
+MySQL di dalam Docker bisa diakses dari Windows lewat port 3307.
+
+## Menjalankan dengan Laragon (tanpa Docker)
+
+Perlu Python 3.13 dan MySQL 8.4.3 dari Laragon yang sedang menyala. Jalankan semua perintah dari folder proyek.
+
+Sekali saja, saat pertama kali:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+$mysql = "C:\laragon\bin\mysql\mysql-8.4.3-winx64\bin\mysql.exe"
+cmd /c "$mysql -u root < database\schema.sql"
+powershell -ExecutionPolicy Bypass -File database\buat_akun_aplikasi.ps1
+& $mysql -u root -e "SET GLOBAL local_infile = 1"
+$env:AES_ENCRYPTION_KEY = ((Get-Content .env | Select-String '^AES_ENCRYPTION_KEY=') -split '=', 2)[1]
+.\.venv\Scripts\python.exe database\generator\generate_data.py
+.\.venv\Scripts\python.exe database\seed_users.py
+powershell -ExecutionPolicy Bypass -File database\pasang_keamanan.ps1
+```
+
+`generate_data.py` mengosongkan tabel sebelum mengisinya, jadi transaksi yang dibuat lewat aplikasi ikut terhapus.
+
+Setiap kali ingin menyalakan aplikasi:
+
+```powershell
+.\.venv\Scripts\python.exe -m uvicorn backend.app.main:app --port 8000
+```
+
+Buka http://127.0.0.1:8000.
+
+## Backup dan recovery
+
+Perlu `database\pasang_keamanan.ps1` sudah dijalankan, karena skrip memakai akun `bengkel_backup`.
+
+| Keperluan | Perintah |
+|---|---|
+| Full backup, 3 salinan, rotasi 14 hari | `powershell -ExecutionPolicy Bypass -File backup\skrip\backup_full.ps1` |
+| Menyalin binary log | `powershell -ExecutionPolicy Bypass -File backup\skrip\backup_binlog.ps1` |
+| Memasang jadwal di Task Scheduler | `powershell -ExecutionPolicy Bypass -File backup\skrip\pasang_jadwal.ps1` |
+| Simulasi bencana dan PITR | `backup\skrip\simulasi_pitr.ps1 -Langkah siapkan`, lalu `tambah`, `bencana`, `pulihkan`, `verifikasi` |
+
+Hasilnya masuk ke `tubes-backup/`, yang tidak di-commit. Simulasi memakai database `bengkel_simulasi` dan `bengkel_pulih`, bukan `bengkel_latihan`.
+
+## Role MySQL
+
+`database/keamanan.sql` membuat role `r_admin`, `r_operator`, dan `r_manajer`, dengan pengguna `bkl_admin`, `bkl_operator`, dan `bkl_manajer`. Sandinya ada di `.env` (`BKL_..._PASSWORD`).
+
+## Demo SQL Injection
+
+Program di `keamanan/demo_sqli` sengaja rentan. Jalankan hanya di laptop sendiri. Database-nya terpisah dan berisi data palsu.
+
+```powershell
+cmd /c "$mysql -u root < keamanan\demo_sqli\siapkan_demo.sql"
+$env:DEMO_SQLI = "1"
+.\.venv\Scripts\python.exe keamanan\demo_sqli\demo.py
+```
+
+Buka http://127.0.0.1:8099/rentan/login dan http://127.0.0.1:8099/aman/login, lalu isi username `admin' -- ` (ada spasi di akhir) dengan sandi apa saja.
+
+## Login
+
+Sandi tiap akun diambil dari `.env`.
+
+| Username | Sandi di `.env` | Hak |
+|---|---|---|
+| `admin` | `SEED_ADMIN_PASSWORD` | Semua fitur, termasuk hapus data |
+| `operator` | `SEED_OPERATOR_PASSWORD` | Cari transaksi, tambah dan ubah data, transaksi baru |
+| `manajer` | `SEED_MANAJER_PASSWORD` | Cari transaksi, lihat data, laporan |
+
+## Endpoint utama
+
+| Endpoint | Fungsi |
+|---|---|
+| `POST /api/login` | Login, mengembalikan token |
+| `GET /api/transaksi?q=&status=&dari=&sampai=&page=` | Pencarian, filter, dan paginasi 20 baris |
+| `GET /api/laporan/bulanan?tahun=` | Total per bulan dan 10 layanan teratas |
+| `POST /api/checkout` | Transaksi servis baru, mengubah 3 tabel sekaligus |
+| `/api/pelanggan`, `/api/sparepart` | CRUD |
+
+Daftar lengkap ada di http://127.0.0.1:8000/docs.
